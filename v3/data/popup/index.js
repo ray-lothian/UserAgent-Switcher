@@ -337,9 +337,41 @@ function revealLegacy() {
     uiLanguage.getMessage('filterAmong', [pending.start + rows.length]);
 }
 
-document.getElementById('browser').addEventListener('change', e => chrome.storage.local.set({
-  'popup-browser': e.target.value
-}));
+// OS options of the current view that ship user-agent strings for the given
+// browser, in their displayed order
+function matchingOSes(browser) {
+  const oses = map.matching[(browser || '').toLowerCase()] || [];
+  return [...document.getElementById('os').querySelectorAll('option')]
+    .filter(option => oses.indexOf(option.value.toLowerCase()) !== -1)
+    .map(option => option.value);
+}
+
+// disables the OS options that have no agents for the selected browser and
+// moves the selection to the first available OS when the current one is not
+// supported; returns true when the selection was corrected
+function applyMatching() {
+  const osSelect = document.getElementById('os');
+  const supported = matchingOSes(document.getElementById('browser').value);
+  [...osSelect.querySelectorAll('option')].forEach(option => {
+    option.disabled = supported.indexOf(option.value) === -1;
+  });
+  if (supported.indexOf(osSelect.value) === -1) {
+    osSelect.value = supported[0] || '';
+    return true;
+  }
+  return false;
+}
+
+document.getElementById('browser').addEventListener('change', e => {
+  // a browser without agents for the selected OS falls back to the first
+  // available OS of the view; the list reloads through the document-level
+  // change listener that runs after this one
+  applyMatching();
+  chrome.storage.local.set({
+    'popup-browser': e.target.value,
+    'popup-os': document.getElementById('os').value
+  });
+});
 document.getElementById('os').addEventListener('change', e => chrome.storage.local.set({
   'popup-os': e.target.value
 }));
@@ -411,6 +443,14 @@ fetch('./map.json').then(async r => {
   document.getElementById('browser').value = prefs['popup-browser'];
   document.getElementById('os').value = prefs['popup-os'];
   document.getElementById('sort').value = prefs['popup-sort'];
+
+  // heal a stored browser/OS pair that has no agents in common before the
+  // list is built
+  if (applyMatching()) {
+    chrome.storage.local.set({
+      'popup-os': document.getElementById('os').value
+    });
+  }
 
   update(prefs.ua);
   document.getElementById('ua').value = prefs.ua;
