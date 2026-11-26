@@ -70,7 +70,10 @@ fs.readdir(outDir, (err, files) => {
       o.os.name = 'Chromium OS';
     }
 
-    const bb = o.browser.name.toLowerCase();
+    // command-line clients (curl, Wget, python-requests) share one combined
+    // view keyed by their group instead of individual browsers; the entries
+    // keep their real client name and the synthetic Misc OS
+    const bb = c.group || o.browser.name.toLowerCase();
     const ss = o.os.name.toLowerCase();
 
     cache[bb] = cache[bb] || {};
@@ -78,7 +81,7 @@ fs.readdir(outDir, (err, files) => {
     cache[bb][ss].push(o);
 
     map.browser[bb] = map.browser[bb] || [];
-    map.browser[bb].push(o.browser.name);
+    map.browser[bb].push(c.group ? 'Command-line tools' : o.browser.name);
 
     map.os[ss] = map.os[ss] || [];
     map.os[ss].push(o.os.name);
@@ -156,8 +159,17 @@ fs.readdir(outDir, (err, files) => {
         }
       }
 
+      // the combined command-line view is presented right after Bot,
+      // regardless of the asset file processing order
+      const browsers = Object.values(map.browser).map(k => k[0]);
+      const cli = browsers.indexOf('Command-line tools');
+      if (cli !== -1) {
+        browsers.splice(cli, 1);
+        browsers.splice(browsers.indexOf('Bot') + 1, 0, 'Command-line tools');
+      }
+
       fs.writeFile(path.join(dir, '..', 'v3', 'data', 'popup', 'map.json'), JSON.stringify({
-        browser: Object.values(map.browser).map(k => k[0]),
+        browser: browsers,
         os: Object.values(map.os).map(k => k[0]),
         matching: map.matching
       }), () => {});

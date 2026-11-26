@@ -25,6 +25,17 @@ const BOT_RE = /bot|crawler|spider|slurp|archiver|scraper|fetcher|externalhit/i;
 const URL_RE = /https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
 const GREASE_RE = /\bNot.{0,3}Brand(?:\/[\d.]+)?/gi;
 
+// command-line HTTP clients are recognized by their exact default user
+// agents (<name>/<version>); the agents carry no OS information and all
+// share one combined popup view (see build.js); the anchored, case
+// sensitive patterns keep look-alikes and extended agents out
+const CLI_GROUP = 'command-line tools';
+const CLI_AGENTS = [
+  ['curl', /^curl\/(\d+(?:\.\d+)*)$/],
+  ['Wget', /^Wget\/(\d+(?:\.\d+)*)$/],
+  ['python-requests', /^python-requests\/(\d+(?:\.\d+)*)$/]
+];
+
 const parser = new UAParser();
 
 // number of unclosed parentheses; GREASE tokens (Not/A)Brand, Not(A:Brand)
@@ -73,11 +84,26 @@ const badVersion = (name, version) => {
   return NUMERIC_VERSION_RE.test(version) && parseInt(version, 10) > MAX_MAJOR;
 };
 
+// returns the recognized command-line client or null; an impossible major
+// version also returns null so the agent falls through to the parser and
+// ends up malformed like any other nonsense version
+const cliAgent = ua => {
+  for (const [name, re] of CLI_AGENTS) {
+    const m = re.exec(ua);
+    if (m && parseInt(m[1], 10) <= MAX_MAJOR) {
+      return {name, version: m[1]};
+    }
+  }
+  return null;
+};
+
 // returns {category, code, ua, result}
 //   category: 'ok' | 'bot' | 'unknown' | 'malformed'
 //   code:     short reason for unknown and malformed, otherwise null
 //   ua:       normalized (BOM-stripped, trimmed) agent
-//   result:   ua-parser result when the agent got parsed, otherwise null
+//   result:   ua-parser result when the agent got parsed, otherwise null;
+//             command-line clients get a synthesized result instead
+//   group:    combined view key (command-line clients only), otherwise unset
 const classify = raw => {
   if (typeof raw !== 'string') {
     return {category: 'malformed', code: 'TYP', ua: String(raw), result: null};
@@ -102,6 +128,31 @@ const classify = raw => {
   }
   if (mozillaTokens(ua) > 1) {
     return {category: 'malformed', code: 'CAT', ua, result: null};
+  }
+
+  // command-line clients bypass the browser parser (which cannot identify
+  // them and even misreports python-requests as a VR device); they parse as
+  // a clean <client>/<version> on the synthetic Misc OS
+  const cli = cliAgent(ua);
+  if (cli) {
+    return {
+      category: 'ok',
+      code: null,
+      ua,
+      group: CLI_GROUP,
+      result: {
+        ua,
+        browser: {
+          name: cli.name,
+          version: cli.version,
+          major: cli.version.split('.')[0]
+        },
+        cpu: {},
+        device: {},
+        engine: {},
+        os: {name: 'Misc'}
+      }
+    };
   }
 
   const result = parser.setUA(ua).getResult();

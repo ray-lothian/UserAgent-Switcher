@@ -26,6 +26,38 @@ const fixtures = [
   ['Mozilla/5.0 (Windows NT 6.3; WOW64; x64; rv:140.0esr) Gecko/20100101 Firefox/140.0esr', 'ok'],
   ['Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1) Opera 7.54u1  [en]', 'ok'],
 
+  // command-line clients: exact default agents of curl-like tools, grouped
+  // into one combined view on the synthetic Misc OS
+  ['curl/8.12.1', 'ok', undefined, {
+    group: 'command-line tools',
+    'result.browser.name': 'curl',
+    'result.browser.version': '8.12.1',
+    'result.browser.major': '8',
+    'result.os.name': 'Misc'
+  }],
+  ['curl/8.21.0', 'ok', undefined, {group: 'command-line tools', 'result.browser.name': 'curl', 'result.browser.version': '8.21.0'}],
+  // older versions recovered from the legacy asset lists
+  ['curl/7.76.1', 'ok', undefined, {group: 'command-line tools', 'result.browser.name': 'curl'}],
+  ['curl/8.7.1', 'ok', undefined, {group: 'command-line tools', 'result.browser.name': 'curl'}],
+  ['Wget/1.25.0', 'ok', undefined, {
+    group: 'command-line tools',
+    'result.browser.name': 'Wget',
+    'result.browser.version': '1.25.0',
+    'result.os.name': 'Misc'
+  }],
+  ['python-requests/2.34.2', 'ok', undefined, {
+    group: 'command-line tools',
+    'result.browser.name': 'python-requests',
+    'result.browser.version': '2.34.2',
+    'result.os.name': 'Misc'
+  }],
+  ['python-requests/2.32.5', 'ok', undefined, {group: 'command-line tools'}],
+  ['python-requests/2.25.1', 'ok', undefined, {group: 'command-line tools'}],
+  ['python-requests/2.23.0', 'ok', undefined, {group: 'command-line tools'}],
+  // the browser parser misreports python-requests as a VR device; the
+  // synthesized result must stay clean
+  ['python-requests/2.32.5', 'ok', undefined, {'result.device.model': undefined, 'result.device.type': undefined}],
+
   // bot: known crawler keywords
   ['Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'bot'],
   ['Mozilla/5.0 (compatible; Bingbot/2.0; +http://www.bing.com/bingbot.htm)', 'bot'],
@@ -68,18 +100,38 @@ const fixtures = [
   ['Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/51.0.2704.79 Safari/537.36 Edge/0ADF80FA', 'malformed', 'VER'],
   // malformed: urls and addresses in non-bot agents
   ['Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 http://spam.example', 'malformed', 'URL'],
+  // malformed: near misses of the command-line agents stay unrecognized
+  ['curl/', 'malformed', 'SHT'],
+  ['curl/abc', 'malformed', 'SHT'],
+  ['python-requests/', 'malformed', 'TRN'],
+  ['curly/1.0', 'malformed', 'SHT'],
+  ['CURL/8.12.1', 'malformed', 'PRS'],
+  ['wget/1.25.0', 'malformed', 'PRS'],
+  ['Wget2/2.2.1', 'malformed', 'PRS'],
+  ['curl/999.0.0', 'malformed', 'PRS'],
+  ['curl/8.12.1 (x86_64-pc-linux-gnu)', 'unknown', 'UNK'],
+  ['curl/8.12.1 libcurl/8.12.1 OpenSSL/3.5.4', 'malformed', 'PRS'],
+  ['python-requests/2.34.2 python-requests/2.34.2', 'malformed', 'PRS'],
   // malformed: nothing parseable at all
   ['not-a-user-agent', 'malformed', 'PRS']
 ];
 
 let failed = 0;
-for (const [raw, category, code] of fixtures) {
+for (const [raw, category, code, props] of fixtures) {
   const c = classify(raw);
-  const ok = c.category === category && (code === undefined || c.code === code);
+  let ok = c.category === category && (code === undefined || c.code === code);
+  for (const key of Object.keys(props || {})) {
+    const actual = key.split('.').reduce((o, k) => o == null ? o : o[k], c);
+    ok = ok && actual === props[key];
+  }
   if (!ok) {
     failed += 1;
+    const details = Object.keys(props || {})
+      .filter(key => key.split('.').reduce((o, k) => o == null ? o : o[k], c) !== props[key])
+      .map(key => key + '=' + key.split('.').reduce((o, k) => o == null ? o : o[k], c));
     console.log('FAIL expected %s/%s got %s/%s :: %s',
-      category, code || '-', c.category, c.code || '-', String(raw).slice(0, 120));
+      category, code || '-', c.category, c.code || '-',
+      [String(raw).slice(0, 120), ...details].join(' | '));
   }
 }
 console.log('%d/%d fixtures passed', fixtures.length - failed, fixtures.length);
