@@ -57,6 +57,13 @@
   <p for="toggle-protected-desc" class="note hidden" data-localize="disableSpoofingDescription">A comma-separated list of keywords that the extension should not spoof the user-agent header. Use this list to protect URLs that contain these protected keywords. Each keyword need to be at least 5 char long.</p>
   <textarea id="protected" rows="5" wrap="off"></textarea>
 
+  <div class="mode-2">
+    <h1 data-localize="exemptSpoofing">Exempt Requests from Spoofing</h1>
+    <span id="toggle-exempt-desc" data-localize="description">Description</span>
+  </div>
+  <p for="toggle-exempt-desc" class="note hidden" data-localize="exemptSpoofingDescription">A comma-separated list of keywords. Requests whose URL contains one of these keywords are sent with the browser's real user-agent headers instead of the spoofed one, while the pages themselves stay spoofed. Use this list for anti-abuse endpoints that verify the browser, such as YouTube's BotGuard requests which need the real user-agent for video captions to work (#260). Each keyword need to be at least 5 char long.</p>
+  <textarea id="exempt" rows="5" wrap="off"></textarea>
+
   <h1 data-localize="popularBrowsers">Popular Browsers on the Popup Interface</h1>
   <div class="mode-3">
     <input type="text" id="popular-browsers">

@@ -9,6 +9,7 @@ class Network {
   #PERTAB_INDEX = 3000;
   #MAX_PERTAB_RULES = 200;
   #EXEMPT_INDEX = 900;
+  #MAX_EXEMPT_RULES = 50;
   #ISFARARI = location.protocol.startsWith('safari-');
 
   // where the network layer actually changes the user-agent; the content
@@ -86,7 +87,7 @@ class Network {
     let perTab = 0;
     try {
       const sps = await chrome.storage.session.get(null);
-      perTab = await this.snet(agent, sps);
+      perTab = await this.snet(agent, sps, dps);
     }
     catch (e) {
       // commit failed atomically -> old per-tab rules may still be active;
@@ -278,23 +279,70 @@ class Network {
     }
     return r;
   }
-  // YouTube's anti-abuse integrity-token request (/api/jnn/v1/GenerateIT)
-  // posts an attestation computed by the real browser engine. Sending it with
-  // a spoofed user-agent makes YouTube reject the token, after which every
-  // caption (timedtext) response comes back empty (#260). "allow" outranks all
-  // modifyHeaders rules of this extension (max priority 3), so these requests
-  // keep the browser's real headers while the rest of the page stays spoofed
-  #exemption() {
-    return {
-      'id': this.#EXEMPT_INDEX,
-      'priority': 4,
-      'action': {
-        'type': 'allow'
-      },
-      'condition': {
-        'urlFilter': '||youtube.com/api/jnn/'
+  // Some requests must keep the browser's real headers even on spoofed
+  // pages: YouTube's anti-abuse integrity-token request (api/jnn/ and
+  // jnn-pa.googleapis.com) posts an attestation computed by the real engine,
+  // and sending it with a spoofed user-agent makes YouTube reject the token,
+  // after which every caption (timedtext) response comes back empty (#260).
+  // "allow" outranks all modifyHeaders rules of this extension (max priority
+  // 3), so these requests keep the browser's real headers while the rest of
+  // the page stays spoofed. The keyword list is user-configurable on the
+  // options page; resourceTypes is omitted which matches every type except
+  // main_frame, so document navigations stay spoofed
+  async #exemptions(entries) {
+    const rules = [];
+    for (const regexFilter of await this.#regexChunks(entries || [], 'EXEMPT')) {
+      if (rules.length >= this.#MAX_EXEMPT_RULES) {
+        console.info('Some exempt keywords are ignored', 'max reached');
+        break;
       }
-    };
+      rules.push({
+        'id': this.#EXEMPT_INDEX + rules.length,
+        'priority': 4,
+        'action': {
+          'type': 'allow'
+        },
+        'condition': {
+          regexFilter
+        }
+      });
+    }
+    return rules;
+  }
+  // merges escaped keywords into as few RE2 regexes as the engine accepts;
+  // keywords are escaped exactly like the injected layer does (override.js
+  // -> protectedRegex), so both layers evaluate the same URLs
+  async #regexChunks(list, label) {
+    const chunks = [];
+    let rule = '';
+    for (const c of list) {
+      if (typeof c !== 'string' || c === '') {
+        continue;
+      }
+      const regex = c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+      const v = await chrome.declarativeNetRequest.isRegexSupported({
+        regex
+      });
+      if (!v.isSupported) {
+        console.error('IGNORING_' + label, c, v.reason);
+        continue;
+      }
+      const tmp = rule + (rule !== '' ? '|' : '') + regex;
+      const w = await chrome.declarativeNetRequest.isRegexSupported({
+        regex: tmp
+      });
+      if (w.isSupported) {
+        rule = tmp;
+      }
+      else {
+        chunks.push(rule);
+        rule = regex;
+      }
+    }
+    if (rule !== '') {
+      chunks.push(rule);
+    }
+    return chunks;
   }
   async dnet(agent, prefs) {
     const addRules = [];
@@ -436,40 +484,12 @@ class Network {
 
     if (addRules.length && prefs.protected.length) {
       let n = this.#PROTECTED_INDEX;
-      let rule = '';
-      const rules = new Map();
-      for (const c of prefs.protected) {
-        const regex = c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-        const v = await chrome.declarativeNetRequest.isRegexSupported({
-          regex
-        });
-        if (v.isSupported) {
-          const tmp = rule + (rule !== '' ? '|' : '') + regex;
-          const w = await chrome.declarativeNetRequest.isRegexSupported({
-            regex: tmp
-          });
-          if (w.isSupported) {
-            rule = tmp;
-          }
-          else {
-            rules.set(n, rule);
-            rule = regex;
-            n += 1;
-          }
-        }
-        else {
-          console.error('IGNORING_PROTECTED', c, v.reason);
-        }
-      }
-      if (rule !== '') {
-        rules.set(n, rule);
-      }
-      for (const [id, regexFilter] of rules.entries()) {
-        if (id >= this.#PROTECTED_INDEX + this.#MAX_PROTECTED_RULES) {
+      for (const regexFilter of await this.#regexChunks(prefs.protected, 'PROTECTED')) {
+        if (n >= this.#PROTECTED_INDEX + this.#MAX_PROTECTED_RULES) {
           break;
         }
         addRules.push({
-          id,
+          id: n,
           'priority': 4, // to discard all headers even set-cookie
           'action': {
             'type': 'allowAllRequests' // only allowAllRequests can bypass set-cookie header
@@ -479,11 +499,12 @@ class Network {
             regexFilter
           }
         });
+        n += 1;
       }
     }
 
     if (addRules.length) {
-      addRules.push(this.#exemption());
+      addRules.push(...await this.#exemptions(prefs.exempt));
     }
 
     const removeRuleIds = await chrome.declarativeNetRequest.getDynamicRules().then(arr => arr.map(o => o.id));
@@ -505,7 +526,7 @@ class Network {
 
     return addRules.length;
   }
-  async snet(agent, prefs) {
+  async snet(agent, prefs, dps) {
     // per-tab rules
     const addRules = [];
 
@@ -545,7 +566,7 @@ class Network {
     }
 
     if (addRules.length) {
-      addRules.push(this.#exemption());
+      addRules.push(...await this.#exemptions(dps.exempt));
     }
 
     const removeRuleIds = await chrome.declarativeNetRequest.getSessionRules().then(arr => arr.map(o => o.id));

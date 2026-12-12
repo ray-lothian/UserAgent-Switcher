@@ -44,6 +44,12 @@
   "disableSpoofingDescription": {
     "message": "A comma-separated list of keywords that the extension should not spoof the user-agent header. Use this list to protect URLs that contain these protected keywords. Each keyword need to be at least 5 char long."
   },
+  "exemptSpoofing": {
+    "message": "Exempt Requests from Spoofing"
+  },
+  "exemptSpoofingDescription": {
+    "message": "A comma-separated list of keywords. Requests whose URL contains one of these keywords are sent with the browser's real user-agent headers instead of the spoofed one, while the pages themselves stay spoofed. Use this list for anti-abuse endpoints that verify the browser, such as YouTube's BotGuard requests which need the real user-agent for video captions to work. Each keyword need to be at least 5 char long."
+  },
   "customUserAgentParsing": {
     "message": "Custom User-Agent Parsing"
   },

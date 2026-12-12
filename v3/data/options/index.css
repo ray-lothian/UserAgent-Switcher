@@ -108,6 +108,7 @@ a:visited {
 #toggle-sibling-desc,
 #toggle-parser-desc,
 #toggle-protected-desc,
+#toggle-exempt-desc,
 #toggle-custom-desc,
 #toggle-whitelist-desc,
 #toggle-blacklist-desc {
@@ -161,7 +162,8 @@ a:visited {
   padding: 10px;
   margin: 15px 0;
 }
-#protected {
+#protected,
+#exempt {
   white-space: normal;
 }
 

@@ -83,6 +83,7 @@ function save() {
     parser,
     'mode': document.querySelector('[name="mode"]:checked').value,
     'protected': document.getElementById('protected').value.split(/\s*,\s*/).filter(s => s.length > 4),
+    'exempt': document.getElementById('exempt').value.split(/\s*,\s*/).filter(s => s.length > 4),
     'remote-address': document.getElementById('remote-address').value,
     'user-styling': document.getElementById('user-styling').value,
     'popular-oss': oss,
@@ -113,6 +114,10 @@ function restore() {
       'accounts.youtube.com',
       'gitlab.com/users/sign_in'
     ],
+    'exempt': [
+      'youtube.com/api/jnn/',
+      'jnn-pa.googleapis.com/'
+    ],
     'remote-address': '',
     'user-styling': '',
     'popular-oss': ['Windows', 'Mac OS', 'Linux', 'Chromium OS', 'Android'],
@@ -126,6 +131,7 @@ function restore() {
     document.getElementById('custom').value = JSON.stringify(prefs.custom, null, 2);
     document.getElementById('parser').value = JSON.stringify(prefs.parser, null, 2);
     document.getElementById('protected').value = prefs.protected.join(', ');
+    document.getElementById('exempt').value = prefs.exempt.join(', ');
     document.getElementById('remote-address').value = prefs['remote-address'];
     document.getElementById('remote-address').dispatchEvent(new Event('input'));
     document.getElementById('user-styling').value = prefs['user-styling'];
@@ -285,6 +291,9 @@ document.getElementById('toggle-custom-desc').addEventListener('click', () => {
 });
 document.getElementById('toggle-protected-desc').addEventListener('click', () => {
   document.querySelector('[for="toggle-protected-desc"]').classList.toggle('hidden');
+});
+document.getElementById('toggle-exempt-desc').addEventListener('click', () => {
+  document.querySelector('[for="toggle-exempt-desc"]').classList.toggle('hidden');
 });
 document.getElementById('toggle-parser-desc').addEventListener('click', () => {
   document.querySelector('[for="toggle-parser-desc"]').classList.toggle('hidden');

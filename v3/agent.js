@@ -17,6 +17,10 @@ class Agent {
         'accounts.youtube.com',
         'gitlab.com/users/sign_in'
       ],
+      'exempt': [
+        'youtube.com/api/jnn/',
+        'jnn-pa.googleapis.com/'
+      ],
       'userAgentData': true
     });
     this.#prefs = dps;
