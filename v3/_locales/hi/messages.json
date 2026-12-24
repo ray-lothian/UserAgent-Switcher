@@ -1,0 +1,248 @@
+{
+  "extensionName": {
+    "message": "User-Agent Switcher and Manager"
+  },
+  "extensionDescription": {
+    "message": "उन वेबसाइटों को चकमा दें जो आपकी ब्राउज़िंग की जानकारी जुटाकर आपको ऐसा कंटेंट दिखाती हैं जो आप शायद नहीं चाहते"
+  },
+  "userAgentSwitcherandManagerOptions": {
+    "message": "ऑप्शन पेज :: User-Agent Switcher and Manager"
+  },
+  "blackListMode": {
+    "message": "ब्लैक-लिस्ट मोड"
+  },
+  "description": {
+    "message": "विवरण"
+  },
+  "blackListModeDescription": {
+    "message": "कस्टम user-agent स्ट्रिंग को उन टैब को छोड़कर बाकी सभी टैब पर लागू करें जिनके टॉप-लेवल होस्टनेम नीचे दिए गए हैं (होस्टनेम की कॉमा से अलग की गई सूची)। ध्यान दें कि अगर टूलबार पॉपअप से किसी टैब के लिए user-agent स्ट्रिंग सेट की गई है, तो इस सेशन में वही इस्तेमाल होगी।"
+  },
+  "whiteListMode": {
+    "message": "व्हाइट-लिस्ट मोड"
+  },
+  "whiteListModeDescription": {
+    "message": "कस्टम user-agent स्ट्रिंग सिर्फ़ उन्हीं टैब पर लागू करें जिनके टॉप-लेवल होस्टनेम नीचे दिए गए हैं। ध्यान दें कि अगर टूलबार पॉपअप से किसी टैब के लिए user-agent स्ट्रिंग सेट की गई है, तो वह ग्लोबल स्ट्रिंग को ओवरराइड कर देगी।"
+  },
+  "customMode": {
+    "message": "कस्टम मोड"
+  },
+  "customModeDescription": {
+    "message": "user-agent स्ट्रिंग को JSON ऑब्जेक्ट से हासिल करने की कोशिश करें; वरना डिफ़ॉल्ट user-agent स्ट्रिंग इस्तेमाल करें या वह जो यूज़र ने पॉपअप इंटरफ़ेस से सेट की है। सभी डोमेन से मैच करने के लिए होस्टनेम की जगह \"*\" इस्तेमाल करें। निश्चित स्ट्रिंग की जगह ऐरे देकर आप कई user-agent स्ट्रिंग में से रैंडम चुनाव करवा सकते हैं। अगर आपके JSON ऑब्जेक्ट में \"_\" नाम की कुंजी है जो होस्टनेम के ऐरे की ओर इशारा करती है, तो एक्सटेंशन इस सूची के हर होस्टनेम के लिए user-agent स्ट्रिंग सिर्फ़ एक बार रैंडम चुनता है। यह तब काम आता है जब आप चाहते हैं कि ब्राउज़र सेशन ख़त्म होने तक रैंडम user-agent न बदले।"
+  },
+  "insertSample": {
+    "message": "सैंपल डालें"
+  },
+  "userAgentData": {
+    "message": "Chromium user-agents पर \"navigator.userAgentData\" ऑब्जेक्ट उपलब्ध कराएँ"
+  },
+  "pageContextMenus": {
+    "message": "पेज के कॉन्टेक्स्ट मेन्यू में Pause/Resume दिखाएँ"
+  },
+  "disableSpoofing": {
+    "message": "स्पूफ़िंग बंद करें"
+  },
+  "disableSpoofingDescription": {
+    "message": "कीवर्ड की कॉमा से अलग की गई सूची, जिनके लिए एक्सटेंशन user-agent हेडर स्पूफ़ नहीं करेगा। जिन URL में ये सुरक्षित कीवर्ड हों, उन्हें बचाने के लिए इस सूची का इस्तेमाल करें। हर कीवर्ड कम से कम 5 अक्षर का होना चाहिए।"
+  },
+  "exemptSpoofing": {
+    "message": "रिक्वेस्ट को स्पूफ़िंग से छूट दें"
+  },
+  "exemptSpoofingDescription": {
+    "message": "कीवर्ड की कॉमा से अलग की गई सूची। जिन रिक्वेस्ट के URL में इनमें से कोई कीवर्ड हो, वे स्पूफ़ किए गए हेडर की जगह ब्राउज़र के असली user-agent हेडर के साथ भेजी जाती हैं, जबकि पेज स्पूफ़ ही रहते हैं। इस सूची का इस्तेमाल उन anti-abuse एंडपॉइंट के लिए करें जो ब्राउज़र की जाँच करते हैं, जैसे YouTube की BotGuard रिक्वेस्ट, जिन्हें वीडियो कैप्शन चलने के लिए असली user-agent चाहिए। हर कीवर्ड कम से कम 5 अक्षर का होना चाहिए।"
+  },
+  "customUserAgentParsing": {
+    "message": "कस्टम User-Agent पार्सिंग"
+  },
+  "customUserAgentParsingDescription": {
+    "message": "एक JSON ऑब्जेक्ट, जिससे user-agent स्ट्रिंग की अंदरूनी पार्सिंग को बायपास किया जा सकता है। कुंजियाँ असली user-agent स्ट्रिंग होती हैं और हर कुंजी का मान एक ऑब्जेक्ट होता है, जिसमें \"navigator\" ऑब्जेक्ट के लिए सेट की जाने वाली कुंजियाँ होती हैं। अगर आप \"navigator\" ऑब्जेक्ट की कोई कुंजी हटाना चाहते हैं, तो \"[delete]\" कीवर्ड इस्तेमाल करें।"
+  },
+  "importSettings": {
+    "message": "सेटिंग्स इम्पोर्ट करें"
+  },
+  "exportSettings": {
+    "message": "सेटिंग्स एक्सपोर्ट करें"
+  },
+  "exportSettingsTitle": {
+    "message": "मिनिफ़ाइड वर्ज़न बनाने के लिए इस बटन को दबाते समय Shift कुंजी दबाए रखें"
+  },
+  "help": {
+    "message": "FAQ पेज (मदद)"
+  },
+  "donate": {
+    "message": "डेवलपमेंट को सपोर्ट करें"
+  },
+  "save": {
+    "message": "ऑप्शन सेव करें"
+  },
+  "managedStorage": {
+    "message": "यह एक्सटेंशन managed storage को सपोर्ट करता है, ताकि डोमेन एडमिनिस्ट्रेटर प्रेफ़रेंस अपने आप बदल सके या पहले से कॉन्फ़िगर कर सके। ज़्यादा जानकारी के लिए FAQ पेज पढ़ें।"
+  },
+  "options": {
+    "message": "ऑप्शन"
+  },
+  "optionsTitle": {
+    "message": "ऑप्शन पेज खोलें"
+  },
+  "restart": {
+    "message": "रीस्टार्ट"
+  },
+  "restartTitle": {
+    "message": "एक्सटेंशन को रीलोड करने के लिए क्लिक करें। इससे सभी टैब-आधारित user-agent स्ट्रिंग साफ़ हो जाएँगी।"
+  },
+  "refreshTab": {
+    "message": "टैब रीफ़्रेश करें"
+  },
+  "refreshTabTitle": {
+    "message": "मौजूदा पेज रीफ़्रेश करें"
+  },
+  "reset": {
+    "message": "रीसेट"
+  },
+  "resetTitle": {
+    "message": "ब्राउज़र की user-agent स्ट्रिंग को डिफ़ॉल्ट पर रीसेट करें। इससे टैब-आधारित UA स्ट्रिंग रीसेट नहीं होंगी। उन्हें रीसेट करने के लिए 'रीस्टार्ट' बटन इस्तेमाल करें।"
+  },
+  "testUA": {
+    "message": "UA टेस्ट करें"
+  },
+  "testUATitle": {
+    "message": "अपनी user-agent स्ट्रिंग टेस्ट करें"
+  },
+  "considerContainers": {
+    "message": "कंटेनर पर भी लागू करें"
+  },
+  "considerContainersTitle": {
+    "message": "एक्सटेंशन को आपके ब्राउज़र के कंटेनर तक पहुँचने की अनुमति दें। यह अनुमति मिलने पर, अलग-थलग कंटेनर के टैब डिफ़ॉल्ट कंटेनर की user-agent स्ट्रिंग को फ़ॉलो नहीं करते। हर नए कंटेनर के लिए यह स्ट्रिंग अलग से सेट करनी होगी।"
+  },
+  "applyActiveTab": {
+    "message": "लागू करें (यह टैब)"
+  },
+  "applyActiveTabTitle": {
+    "message": "इस user-agent स्ट्रिंग को मौजूदा टैब के लिए सेट करें"
+  },
+  "applyAllWindows": {
+    "message": "लागू करें (सभी टैब)"
+  },
+  "applyAllWindowsTitle": {
+    "message": "इस user-agent स्ट्रिंग को ब्राउज़र की User-Agent स्ट्रिंग के रूप में सेट करें"
+  },
+  "applyContainer": {
+    "message": "लागू करें (कंटेनर)"
+  },
+  "applyContainerTitle": {
+    "message": "इस user-agent स्ट्रिंग को मौजूदा कंटेनर की User-Agent स्ट्रिंग के रूप में सेट करें"
+  },
+  "applyContainerTab": {
+    "message": "लागू करें (कंटेनर में टैब)"
+  },
+  "applyContainerTabTitle": {
+    "message": "कंटेनर में मौजूदा टैब के लिए यह user-agent स्ट्रिंग सेट करें"
+  },
+  "resetContainer": {
+    "message": "रीसेट (कंटेनर)"
+  },
+  "resetContainerTitle": {
+    "message": "कंटेनर की user-agent स्ट्रिंग को डिफ़ॉल्ट पर रीसेट करें। इससे टैब-आधारित UA स्ट्रिंग रीसेट नहीं होंगी। उन्हें रीसेट करने के लिए 'रीस्टार्ट' बटन इस्तेमाल करें।"
+  },
+  "oscpuTitle": {
+    "message": "यह सिर्फ़-पढ़ने वाला फ़ील्ड है। कस्टम पार्सिंग के लिए ऑप्शन पेज इस्तेमाल करें।"
+  },
+  "appVersionTitle": {
+    "message": "यह सिर्फ़-पढ़ने वाला फ़ील्ड है। कस्टम पार्सिंग के लिए ऑप्शन पेज इस्तेमाल करें।"
+  },
+  "platformTitle": {
+    "message": "यह सिर्फ़-पढ़ने वाला फ़ील्ड है। कस्टम पार्सिंग के लिए ऑप्शन पेज इस्तेमाल करें।"
+  },
+  "vendorTitle": {
+    "message": "यह सिर्फ़-पढ़ने वाला फ़ील्ड है। कस्टम पार्सिंग के लिए ऑप्शन पेज इस्तेमाल करें।"
+  },
+  "productTitle": {
+    "message": "यह सिर्फ़-पढ़ने वाला फ़ील्ड है। कस्टम पार्सिंग के लिए ऑप्शन पेज इस्तेमाल करें।"
+  },
+  "uaTitle": {
+    "message": "ख़ाली user-agent स्ट्रिंग सेट करने के लिए 'empty' कीवर्ड इस्तेमाल करें। मौजूदा ब्राउज़र के navigator ऑब्जेक्ट के आधार पर कस्टम user-agent स्ट्रिंग बनाने के लिए $${} नोटेशन इस्तेमाल करें। इस नोटेशन के अंदर जो भी लिखा होगा, वह 'navigator' ऑब्जेक्ट से पढ़ा जाएगा। उदाहरण के लिए, डिफ़ॉल्ट user-agent के अंत में कोई स्ट्रिंग जोड़ने के लिए: '$${userAgent} THIS IS THE APPENDED STRING'"
+  },
+  "uaPlaceholder": {
+    "message": "आपकी पसंदीदा user-agent स्ट्रिंग"
+  },
+  "noMatch": {
+    "message": "इस क्वेरी के लिए कोई मेल खाती user-agent स्ट्रिंग नहीं मिली"
+  },
+  "ztoa": {
+    "message": "Z से A"
+  },
+  "atoz": {
+    "message": "A से Z"
+  },
+  "filterAmong": {
+    "message": "$1 में फ़िल्टर करें"
+  },
+  "filterAgents": {
+    "message": "एजेंट फ़िल्टर करें"
+  },
+  "showMoreLegacy": {
+    "message": "$1 लेगेसी प्रोफ़ाइल दिखाएँ"
+  },
+  "legacy": {
+    "message": "लेगेसी"
+  },
+  "msgDefaultUA": {
+    "message": "डिफ़ॉल्ट UA है, इसके बजाय रीसेट बटन दबाएँ"
+  },
+  "msgUASet": {
+    "message": "User-Agent सेट है"
+  },
+  "msgDisabledOnContainer": {
+    "message": "इस कंटेनर पर बंद है। डिफ़ॉल्ट user-agent स्ट्रिंग इस्तेमाल होती है।"
+  },
+  "msgDisabled": {
+    "message": "बंद है। डिफ़ॉल्ट user-agent स्ट्रिंग इस्तेमाल होती है।"
+  },
+  "optionsSaved": {
+    "message": "ऑप्शन सेव हो गए।"
+  },
+  "dbReset": {
+    "message": "रीसेट करने के लिए डबल-क्लिक करें!"
+  },
+  "remoteAddress": {
+    "message": "रिमोट कॉन्फ़िगरेशन सर्वर"
+  },
+  "updateFromRemote": {
+    "message": "रिमोट सर्वर से अपडेट करें"
+  },
+  "remoteSanitizedNote": {
+    "message": "रिमोट कॉन्फ़िगरेशन सर्वर से मिले अपडेट फ़िल्टर किए जाते हैं: रिस्पॉन्स सिर्फ़ प्रेफ़रेंस के मान बदल सकता है। वह रिमोट एड्रेस को ख़ुद नहीं बदल सकता, अपडेट के लिए मजबूर नहीं कर सकता, और अंदरूनी कुंजियाँ नहीं लिख सकता। अनदेखी की गई कुंजियों की जानकारी कंसोल में दिखती है। Managed storage (डोमेन एडमिनिस्ट्रेटर) पर कोई पाबंदी नहीं है।"
+  },
+  "popularOSs": {
+    "message": "पॉपअप इंटरफ़ेस पर लोकप्रिय ऑपरेटिंग सिस्टम"
+  },
+  "popularBrowsers": {
+    "message": "पॉपअप इंटरफ़ेस पर लोकप्रिय ब्राउज़र"
+  },
+  "interfaceLanguage": {
+    "message": "इंटरफ़ेस की भाषा"
+  },
+  "langAuto": {
+    "message": "ब्राउज़र की भाषा के अनुसार"
+  },
+  "langKorean": {
+    "message": "कोरियन"
+  },
+  "langEnglish": {
+    "message": "अंग्रेज़ी"
+  },
+  "populars": {
+    "message": "लोकप्रिय"
+  },
+  "others": {
+    "message": "अन्य"
+  },
+  "exampleHostnames": {
+    "message": "जैसे www.google.com, www.bing.com"
+  },
+  "customStylingTitle": {
+    "message": "कस्टम स्टाइलिंग"
+  },
+  "customStylingDescription": {
+    "message": "पॉपअप इंटरफ़ेस पर यूज़र स्टाइलिंग नियम लागू करने के लिए इस सेक्शन का इस्तेमाल करें"
+  }
+}
