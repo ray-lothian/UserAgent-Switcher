@@ -35,8 +35,12 @@ const fixtures = [
   [chrome('X11; Linux aarch64'), 'Linux aarch64', GOOGLE, '[delete]'],
   [chrome('X11; Linux armv7l'), 'Linux armv7l', GOOGLE, '[delete]'],
   [chrome('X11; Linux i686'), 'Linux i686', GOOGLE, '[delete]'],
+  [chrome('X11; Linux x86-64'), 'Linux x86-64', GOOGLE, '[delete]'],
   [chrome('X11; Ubuntu; Linux x86_64'), 'Linux x86_64', GOOGLE, '[delete]'],
   [chrome('X11; FreeBSD amd64'), 'FreeBSD amd64', GOOGLE, '[delete]'],
+  [chrome('X11; OpenBSD amd64'), 'OpenBSD amd64', GOOGLE, '[delete]'],
+  [chrome('X11; NetBSD amd64'), 'NetBSD amd64', GOOGLE, '[delete]'],
+  [chrome('X11; SunOS sun4u'), 'SunOS sun4u', GOOGLE, '[delete]'],
   // Chrome OS identifies as Linux
   [chrome('X11; CrOS x86_64 14541.0.0'), 'Linux x86_64', GOOGLE, '[delete]'],
   [chrome('X11; CrOS aarch64 14541.0.0'), 'Linux aarch64', GOOGLE, '[delete]'],
@@ -50,7 +54,12 @@ const fixtures = [
   [firefox('Windows NT 10.0; Win64; x64'), 'Win32', '', 'Windows NT 10.0; Win64; x64'],
   [firefox('Windows NT 6.1; WOW64'), 'Win32', '', 'Windows NT 6.1; WOW64'],
   [firefox('Windows NT 6.1'), 'Win32', '', 'Windows NT 6.1'],
+  [firefox('Windows; U; Win98'), 'Win32', '', 'Win98'],
+  [firefox('Windows; U; WinNT4.0'), 'Win32', '', 'WinNT4.0'],
+  [firefox('Windows; U; Win 9x 4.90'), 'Win32', '', 'Win 9x 4.90'],
+  [firefox('Windows; U; Windows NT 5.1'), 'Win32', '', 'Windows NT 5.1'],
   [firefox('Android 16; Mobile'), 'Linux armv81', '', 'Linux armv81'],
+  ['Mozilla/5.0 (Linux; Android 16; Mobile; rv:159.0) Gecko/159.0 Firefox/159.0', 'Linux armv81', '', 'Linux armv81'],
 
   // other platforms
   [chrome('Windows NT 10.0; Win64; x64'), 'Win32', GOOGLE, '[delete]'],

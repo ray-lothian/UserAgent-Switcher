@@ -161,7 +161,7 @@ class Agent {
       // browsers on Linux, Chrome OS, and BSD report the "system machine" pair
       // of their user agent string (e.g. "Linux x86_64"), not the normalized
       // architecture of the parser ("amd64"); Chrome OS identifies as Linux
-      const m = s.match(/\b(Linux|CrOS|SunOS|\w+BSD) ([a-z]\w*)/);
+      const m = s.match(/\b(Linux|CrOS|SunOS|\w+BSD) ([A-Za-z0-9][\w.-]*)/);
       if (m) {
         o.platform = (m[1] === 'CrOS' ? 'Linux' : m[1]) + ' ' + m[2];
       }
@@ -186,9 +186,10 @@ class Agent {
     o.userAgentData = '[delete]';
     if (isFF) {
       // Firefox repeats the os part of its user agent string on Windows and
-      // macOS, and returns the same value as "navigator.platform" elsewhere
-      const m = s.match(/Windows [^;)]+(?:; (?:Win64|WOW64|x64))*|(?:Intel|PPC) Mac OS X[^;)]*/);
-      o.oscpu = m ? m[0] : o.platform;
+      // macOS, and returns the same value as "navigator.platform" elsewhere;
+      // legacy Windows agents wrap the oscpu token in "Windows; U; ..."
+      const m = s.match(/Windows NT [^;)]+(?:; (?:Win64|WOW64|x64))*|Windows; U; [^;)]+|Windows [^;)]+|(?:Intel|PPC) Mac OS X[^;)]*/);
+      o.oscpu = m ? m[0].replace(/^Windows; U; /, '') : o.platform;
       o.productSub = '20100101';
       o.buildID = '20181001000000';
     }
