@@ -84,6 +84,7 @@ function save() {
     'mode': document.querySelector('[name="mode"]:checked').value,
     'protected': document.getElementById('protected').value.split(/\s*,\s*/).filter(s => s.length > 4),
     'exempt': document.getElementById('exempt').value.split(/\s*,\s*/).filter(s => s.length > 4),
+    'real-navigator': prepare(document.getElementById('real-navigator').value).map(h => h.toLowerCase()),
     'remote-address': document.getElementById('remote-address').value,
     'user-styling': document.getElementById('user-styling').value,
     'popular-oss': oss,
@@ -112,13 +113,11 @@ function restore() {
       'gstatic.com/recaptcha',
       'accounts.google.com',
       'accounts.youtube.com',
+      'youtube.com',
       'gitlab.com/users/sign_in'
     ],
-    'exempt': [
-      'youtube.com/api/jnn/',
-      'jnn-pa.googleapis.com/',
-      'youtube.com/youtubei/v1/att/'
-    ],
+    'exempt': [],
+    'real-navigator': [],
     'remote-address': '',
     'user-styling': '',
     'popular-oss': ['Windows', 'Mac OS', 'Linux', 'Chromium OS', 'Android'],
@@ -133,6 +132,7 @@ function restore() {
     document.getElementById('parser').value = JSON.stringify(prefs.parser, null, 2);
     document.getElementById('protected').value = prefs.protected.join(', ');
     document.getElementById('exempt').value = prefs.exempt.join(', ');
+    document.getElementById('real-navigator').value = prefs['real-navigator'].join(', ');
     document.getElementById('remote-address').value = prefs['remote-address'];
     document.getElementById('remote-address').dispatchEvent(new Event('input'));
     document.getElementById('user-styling').value = prefs['user-styling'];
@@ -295,6 +295,9 @@ document.getElementById('toggle-protected-desc').addEventListener('click', () =>
 });
 document.getElementById('toggle-exempt-desc').addEventListener('click', () => {
   document.querySelector('[for="toggle-exempt-desc"]').classList.toggle('hidden');
+});
+document.getElementById('toggle-real-navigator-desc').addEventListener('click', () => {
+  document.querySelector('[for="toggle-real-navigator-desc"]').classList.toggle('hidden');
 });
 document.getElementById('toggle-parser-desc').addEventListener('click', () => {
   document.querySelector('[for="toggle-parser-desc"]').classList.toggle('hidden');

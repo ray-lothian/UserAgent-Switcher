@@ -36,7 +36,7 @@
     "message": "使用 Chromium 使用者代理時提供 \"navigator.userAgentData\" 物件供使用"
   },
   "disableSpoofing": {
-    "message": "停用欺騙"
+    "message": "停用欺騙 (Network + Page)"
   },
   "disableSpoofingDescription": {
     "message": "本擴充功能不應改變使用者代理標頭的關鍵詞列表，以逗號分隔。包含這些關鍵詞的網址所使用的使用者代理不會被改變。每個關鍵詞必須至少有 5 個字元長。"

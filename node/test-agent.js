@@ -10,6 +10,7 @@ const load = name => fs.readFileSync(path.join(__dirname, '..', 'v3', name), 'ut
 
 // agent.js is a classic script that expects UAParser and chrome.storage
 const context = vm.createContext({
+  URL,
   navigator: {},
   chrome: {
     storage: {
@@ -72,9 +73,21 @@ const fixtures = [
 
 (async () => {
   const agent = new context.Agent();
-  await agent.prefs();
+  const defaults = await agent.prefs();
 
   let failed = 0;
+  if (!defaults.protected.includes('youtube.com')) {
+    failed += 1;
+    console.log('FAIL default protected missing youtube.com');
+  }
+  if (defaults.exempt.length !== 0) {
+    failed += 1;
+    console.log('FAIL default exempt should be empty', JSON.stringify(defaults.exempt));
+  }
+  if (defaults['real-navigator'].length !== 0) {
+    failed += 1;
+    console.log('FAIL default real-navigator should be empty', JSON.stringify(defaults['real-navigator']));
+  }
   for (const [ua, platform, vendor, oscpu] of fixtures) {
     const o = agent.parse(ua);
     for (const [key, expected] of Object.entries({platform, vendor, oscpu})) {
@@ -83,6 +96,72 @@ const fixtures = [
         console.log('FAIL', key, JSON.stringify(o[key]), 'expected', JSON.stringify(expected), '::', ua);
       }
     }
+  }
+
+  // custom parser results must still carry the extension metadata
+  context.chrome.storage.local.get = async () => ({
+    'parser': {
+      'CustomTestAgent/1.0': {
+        platform: 'CustomPlatform',
+        vendor: '[delete]'
+      }
+    },
+    'protected': ['example.com/recaptcha'],
+    'real-navigator': ['youtube.com']
+  });
+  const custom = new context.Agent();
+  await custom.prefs();
+  const o = custom.parse('CustomTestAgent/1.0');
+  if (o.platform !== 'CustomPlatform') {
+    failed += 1;
+    console.log('FAIL custom parser platform', JSON.stringify(o.platform));
+  }
+  if (JSON.stringify(o.protected) !== JSON.stringify(['example.com/recaptcha'])) {
+    failed += 1;
+    console.log('FAIL custom parser protected', JSON.stringify(o.protected));
+  }
+  if (JSON.stringify(o.real) !== JSON.stringify({hosts: ['youtube.com']})) {
+    failed += 1;
+    console.log('FAIL custom parser real', JSON.stringify(o.real));
+  }
+
+  // protected host entries match hosts/subdomains; path entries stay URL keywords
+  context.chrome.storage.local.get = async () => ({
+    mode: 'blacklist',
+    ua: 'SpoofedAgent/1.0',
+    'protected': ['accounts.google.com', 'example.com/path'],
+    'real-navigator': []
+  });
+  const resolver = new context.Agent();
+  await resolver.prefs();
+  const resolutions = [
+    ['https://accounts.google.com/signin', ''],
+    ['https://login.accounts.google.com/oauth', ''],
+    ['https://notaccounts.google.com/', 'SpoofedAgent/1.0'],
+    ['https://other.example/example.com/path', ''],
+    ['https://example.com/', 'SpoofedAgent/1.0']
+  ];
+  for (const [url, expected] of resolutions) {
+    const actual = await resolver.resolveFor(url);
+    if (actual !== expected) {
+      failed += 1;
+      console.log('FAIL protected resolveFor', url, JSON.stringify(actual), 'expected', JSON.stringify(expected));
+    }
+  }
+
+  // protected hosts also win in whitelist and custom modes
+  context.chrome.storage.local.get = async () => ({
+    mode: 'whitelist',
+    ua: 'SpoofedAgent/1.0',
+    whitelist: ['accounts.google.com'],
+    'protected': ['accounts.google.com'],
+    'real-navigator': []
+  });
+  const whitelistResolver = new context.Agent();
+  await whitelistResolver.prefs();
+  if (await whitelistResolver.resolveFor('https://accounts.google.com/signin') !== '') {
+    failed += 1;
+    console.log('FAIL protected host in whitelist mode');
   }
 
   console.log(failed ? failed + ' checks failed' : 'all checks passed');

@@ -40,6 +40,42 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (keys.length) {
     chrome.storage.local.remove(keys);
   }
+
+  // migrate saved settings: skip YouTube completely by default and remove
+  // obsolete YouTube-specific entries from the network/page-only lists
+  const updates = {};
+  if (Array.isArray(prefs.protected) && !prefs.protected.includes('youtube.com')) {
+    updates.protected = [...prefs.protected, 'youtube.com'];
+  }
+  if (Array.isArray(prefs.exempt)) {
+    const legacy = new Set([
+      'youtube.com/api/jnn/',
+      'jnn-pa.googleapis.com/',
+      'youtube.com/youtubei/v1/att/'
+    ]);
+    const exempt = prefs.exempt.filter(e => !legacy.has(e));
+    if (exempt.length !== prefs.exempt.length) {
+      updates.exempt = exempt;
+    }
+  }
+  if (Array.isArray(prefs['real-navigator'])) {
+    const isYoutubeHost = h => {
+      const host = String(h).trim().toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^\*\./, '')
+        .split('/')[0]
+        .split(':')[0]
+        .replace(/\.$/, '');
+      return host === 'youtube.com' || host.endsWith('.youtube.com');
+    };
+    const real = prefs['real-navigator'].filter(h => !isYoutubeHost(h));
+    if (real.length !== prefs['real-navigator'].length) {
+      updates['real-navigator'] = real;
+    }
+  }
+  if (Object.keys(updates).length) {
+    chrome.storage.local.set(updates);
+  }
 });
 
 chrome.tabs.onRemoved.addListener(tabId => {

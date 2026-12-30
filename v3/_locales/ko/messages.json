@@ -36,7 +36,7 @@
     "message": "Chromium 계열 UA 사용 시 \"navigator.userAgentData\" 객체 제공"
   },
   "disableSpoofing": {
-    "message": "UA 변경 제외"
+    "message": "UA 변경 제외 (Network + Page)"
   },
   "disableSpoofingDescription": {
     "message": "사용자 에이전트 헤더 변경에서 제외할 URL 키워드 목록입니다(쉼표로 구분). URL에 이 키워드가 포함되어 있으면 해당 URL의 사용자 에이전트 헤더를 변경하지 않습니다. 각 키워드는 5자 이상이어야 합니다."

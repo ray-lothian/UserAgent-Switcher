@@ -39,7 +39,7 @@
     "message": "ページの右クリックメニューに「一時停止/再開」を表示"
   },
   "disableSpoofing": {
-    "message": "偽装の無効化"
+    "message": "偽装の無効化 (Network + Page)"
   },
   "disableSpoofingDescription": {
     "message": "拡張機能がUser-Agentヘッダーを偽装しないキーワードのカンマ区切りリストです。これらの保護対象キーワードを含むURLを保護するために使用します。各キーワードは5文字以上である必要があります。"

@@ -15,20 +15,31 @@ class Agent {
         'gstatic.com/recaptcha',
         'accounts.google.com',
         'accounts.youtube.com',
+        'youtube.com',
         'gitlab.com/users/sign_in'
       ],
-      'exempt': [
-        'youtube.com/api/jnn/',
-        'jnn-pa.googleapis.com/',
-        'youtube.com/youtubei/v1/att/'
-      ],
-      'real-navigator': [
-        'youtube.com'
-      ],
+      'exempt': [],
+      'real-navigator': [],
       'userAgentData': true
     });
     this.#prefs = dps;
     return dps;
+  }
+
+  // bare hostname entries in the protected list match the host and its
+  // subdomains; entries containing a path/query remain URL keyword matches
+  #protectedHost(entry) {
+    if (typeof entry !== 'string') {
+      return '';
+    }
+    let h = entry.trim().toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/^\*\./, '');
+    if (!h || /[/?#@\s]/.test(h)) {
+      return '';
+    }
+    h = h.split(':')[0].replace(/\.$/, '');
+    return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h) ? h : '';
   }
 
   // JS-side mirror of the network layer's scope decision (network.js); the
@@ -57,6 +68,32 @@ class Agent {
     });
     const pick = v => Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v;
 
+    // protected host keywords apply in every mode, matching the DNR
+    // allowAllRequests rules in network.js
+    const protectedHosts = [];
+    const protectedKeywords = [];
+    for (const entry of dps.protected || []) {
+      if (typeof entry !== 'string' || entry === '') {
+        continue;
+      }
+      const h = this.#protectedHost(entry);
+      if (h) {
+        protectedHosts.push(h);
+      }
+      else {
+        protectedKeywords.push(entry);
+      }
+    }
+    if (host && protectedHosts.some(h => host === h || host.endsWith('.' + h))) {
+      return '';
+    }
+    const regex = protectedKeywords
+      .map(c => c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'))
+      .join('|');
+    if (regex && new RegExp(regex).test(url)) {
+      return '';
+    }
+
     if (dps.mode === 'whitelist') {
       return dps.ua && matches(dps.whitelist) ? dps.ua : '';
     }
@@ -78,16 +115,8 @@ class Agent {
       // a global ua spoofs everything in this mode
       return dps.ua || '';
     }
-    // blacklist: nothing set -> no spoof; protected URLs stay real on the
-    // JS side too
+    // blacklist: nothing set -> no spoof
     if (!dps.ua) {
-      return '';
-    }
-    const regex = dps.protected
-      .filter(c => typeof c === 'string' && c !== '')
-      .map(c => c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'))
-      .join('|');
-    if (regex && new RegExp(regex).test(url)) {
       return '';
     }
     return dps.ua;
@@ -96,12 +125,25 @@ class Agent {
   parse(s = '') {
     // log('ua.parse is called', s);
 
+    const finalize = o => {
+      // The injected scripts must evaluate the same protected URLs as the
+      // network layer (network.js), so a protected page never ends up with a
+      // spoofed navigator on top of its real request headers
+      o.protected = this.#prefs.protected || [];
+      // Pages on these hosts keep the spoofed request headers but skip the JS
+      // navigator override
+      o.real = {
+        hosts: this.#prefs['real-navigator'] || []
+      };
+      return o;
+    };
+
     const parser = this.#prefs.parser || {};
     if (parser[s]) {
       // log('ua.parse is resolved using parser');
-      return Object.assign({
+      return finalize(Object.assign({
         userAgent: s
-      }, parser[s]);
+      }, parser[s]));
     }
 
     // build ua string from the navigator object or from a custom UAParser;
@@ -222,23 +264,7 @@ class Agent {
       });
     }
 
-    // The injected scripts must evaluate the same protected URLs as the
-    // network layer (network.js), so a protected page never ends up with a
-    // spoofed navigator on top of its real request headers
-    o.protected = this.#prefs.protected || [];
-
-    // Pages on these hosts keep the spoofed request headers but must see the
-    // browser's real navigator. YouTube's attestation compares the two and
-    // returns empty captions on a mismatch (#260). The real values are sent
-    // along because Firefox reflects a spoofed document header in
-    // "navigator.userAgent"
-    o.real = {
-      hosts: this.#prefs['real-navigator'] || [],
-      userAgent: navigator.userAgent,
-      appVersion: navigator.appVersion
-    };
-
-    return o;
+    return finalize(o);
   }
 }
 

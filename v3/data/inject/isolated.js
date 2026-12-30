@@ -7,18 +7,77 @@ let port = own;
 
 const id = (Math.random() + 1).toString(36).substring(7);
 
+// resolve the document's effective host in the isolated world; about:blank,
+// srcdoc and blob documents inherit their origin from the creator, so walk
+// same-origin ancestors until a URL with a host is found. Reading location
+// across a cross-origin/opaque boundary throws, which fails closed.
+const originHost = () => {
+  const hostOf = w => {
+    const {protocol, hostname, origin} = w.location;
+    if (protocol === 'http:' || protocol === 'https:') {
+      return hostname;
+    }
+    if (protocol === 'blob:' && origin !== 'null') {
+      try {
+        return new URL(origin).hostname;
+      }
+      catch (e) {}
+    }
+    return '';
+  };
+
+  try {
+    let w = self;
+    for (;;) {
+      const host = hostOf(w);
+      if (host) {
+        return host;
+      }
+      if (w === w.parent) {
+        return '';
+      }
+      w = w.parent;
+    }
+  }
+  catch (e) {
+    return '';
+  }
+};
+
+const host = originHost();
+
 const override = reason => {
-  const detail = typeof cloneInto === 'undefined' ? {id, reason} : cloneInto({id, reason}, self);
-  port.dispatchEvent(new CustomEvent('override', {
-    detail
-  }));
+  let prefs = null;
+  try {
+    prefs = JSON.parse(decodeURIComponent(port.dataset.str));
+  }
+  catch (e) {}
+
+  // these hosts keep the real navigator while request headers stay spoofed
+  const normalizeHost = h => String(h).trim().toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^\*\./, '')
+    .split('/')[0]
+    .split(':')[0]
+    .replace(/\.$/, '');
+  const hosts = Array.isArray(prefs?.real?.hosts) ? prefs.real.hosts : [];
+  const keepReal = host && hosts.some(h => {
+    h = normalizeHost(h);
+    return h && (host === h || host.endsWith('.' + h));
+  });
+  if (!keepReal) {
+    const detail = typeof cloneInto === 'undefined' ? {id, reason, host} : cloneInto({id, reason, host}, self);
+    port.dispatchEvent(new CustomEvent('override', {
+      detail
+    }));
+  }
 
   if (window === window.top) {
     if (port.dataset.str) {
       chrome.runtime.sendMessage({
         method: 'tab-spoofing',
         str: port.dataset.str,
-        type: port.dataset.type
+        type: port.dataset.type || prefs?.type
       });
     }
   }

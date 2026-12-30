@@ -39,7 +39,7 @@
     "message": "Mostrar Pausar/Reanudar en el menú contextual de la página"
   },
   "disableSpoofing": {
-    "message": "Desactivar suplantación"
+    "message": "Desactivar suplantación (Network + Page)"
   },
   "disableSpoofingDescription": {
     "message": "Lista de palabras clave, separadas por comas, para las que la extensión no suplantará la cabecera User-Agent. Usa esta lista para proteger las URL que contengan estas palabras clave protegidas. Cada palabra clave debe tener al menos 5 caracteres."

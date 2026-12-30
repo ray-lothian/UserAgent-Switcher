@@ -1,5 +1,21 @@
 // console.log('override.js');
 {
+  // bare hostname entries in the protected list match the host and its
+  // subdomains; entries containing a path/query remain URL keyword matches
+  const protectedHost = entry => {
+    if (typeof entry !== 'string') {
+      return '';
+    }
+    let h = entry.trim().toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/^\*\./, '');
+    if (!h || /[/?#@\s]/.test(h)) {
+      return '';
+    }
+    h = h.split(':')[0].replace(/\.$/, '');
+    return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h) ? h : '';
+  };
+
   // escapes the protected list exactly like the network layer does
   // (network.js -> regexFilter), so both layers evaluate the same URLs; a
   // mismatch would leave a page with real headers but a spoofed navigator,
@@ -266,7 +282,7 @@
     }
   };
 
-  const override = (nav, reason, win = null) => {
+  const override = (nav, reason, win = null, hostname = '') => {
     if (port.dataset.ready !== 'true') {
       port.prepare();
     }
@@ -274,36 +290,39 @@
     // keep the JS layer consistent with the network layer: when the URL is
     // protected, its request headers were already left untouched (DNR
     // allowAllRequests), so the navigator must stay real as well
-    const regex = protectedRegex(port.prefs.protected);
-    if (regex) {
-      let href = location.href;
-      if (win) { // overriding a registered frame's navigator, not ours
-        try {
-          href = win.location.href;
-        }
-        catch (e) {}
+    const protectedHosts = [];
+    const protectedUrls = [];
+    for (const entry of port.prefs.protected || []) {
+      if (typeof entry !== 'string' || entry === '') {
+        continue;
       }
-      if (regex.test(href)) {
-        if (!win) {
-          port.dataset.disabled = 'true';
-        }
-        console.info('[User-Agent Switcher and Manager]', 'skipped (protected URL)', href);
-        return;
+      const host = protectedHost(entry);
+      if (host) {
+        protectedHosts.push(host);
+      }
+      else {
+        protectedUrls.push(entry);
       }
     }
-
-    // these hosts only get spoofed request headers; baseURI is inherited by
-    // about:blank and srcdoc frames, so they stay consistent with their page
-    const real = port.prefs.real;
-    try {
-      const {hostname} = new URL((win || self).document.baseURI);
-      if (real?.hosts.some(h => hostname === h || hostname.endsWith('.' + h))) {
-        define(nav, 'userAgent', () => real.userAgent);
-        define(nav, 'appVersion', () => real.appVersion);
-        return;
+    const regex = protectedRegex(protectedUrls);
+    let href = location.href;
+    if (win) { // overriding a registered frame's navigator, not ours
+      try {
+        href = win.location.href;
       }
+      catch (e) {}
     }
-    catch (e) {}
+    const protectedHostMatch = hostname &&
+      protectedHosts.some(h => hostname === h || hostname.endsWith('.' + h));
+    if (protectedHostMatch || (regex && regex.test(href))) {
+      if (!win) {
+        port.dataset.disabled = 'true';
+      }
+      console.info('[User-Agent Switcher and Manager]',
+        protectedHostMatch ? 'skipped (protected host)' : 'skipped (protected URL)',
+        protectedHostMatch ? hostname : href);
+      return;
+    }
 
     try {
       if (port.prefs.userAgentDataBuilder) {
@@ -440,12 +459,12 @@
   const port = document.getElementById('uas-port');
   port.addEventListener('override', e => {
     if (e.detail.id === port.dataset.id) {
-      override(navigator, e.detail.reason);
+      override(navigator, e.detail.reason, null, e.detail.host);
     }
     else {
       try {
         const win = port.ogs.get(e.detail.id);
-        override(win.navigator, e.detail.reason, win);
+        override(win.navigator, e.detail.reason, win, e.detail.host);
       }
       catch (err) {
         console.info('[Failed to override]', err);

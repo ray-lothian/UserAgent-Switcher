@@ -36,7 +36,7 @@
      "message": "在浏览器UA上公开 \"navigator.userAgentData\" 对象"
    },
    "disableSpoofing": {
-     "message": "禁用UA欺骗"
+     "message": "禁用UA欺骗 (Network + Page)"
    },
    "disableSpoofingDescription": {
      "message": "以逗号分隔的关键字列表，表示扩展不应欺骗UA标头。使用此列表来保护包含这些受保护的 URL。每个关键字至少需要 5 个字符。"

@@ -34,6 +34,22 @@ class Network {
     return '*://*.' + host + '/*';
   }
 
+  // bare hostname entries in the protected list match the host and its
+  // subdomains; entries containing a path/query remain URL keyword matches
+  #protectedHost(entry) {
+    if (typeof entry !== 'string') {
+      return '';
+    }
+    let h = entry.trim().toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/^\*\./, '');
+    if (!h || /[/?#@\s]/.test(h)) {
+      return '';
+    }
+    h = h.split(':')[0].replace(/\.$/, '');
+    return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h) ? h : '';
+  }
+
   // Safari does not support "object", "csp_report", "webtransport", "webbundle"
   #RESOURCETYPE = Object.values(chrome.declarativeNetRequest.ResourceType || [
     'main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font', 'xmlhttprequest', 'ping',
@@ -280,10 +296,8 @@ class Network {
     return r;
   }
   // Some requests must keep the browser's real headers even on spoofed
-  // pages: YouTube's anti-abuse integrity-token request (api/jnn/ and
-  // jnn-pa.googleapis.com) posts an attestation computed by the real engine,
-  // and sending it with a spoofed user-agent makes YouTube reject the token,
-  // after which every caption (timedtext) response comes back empty (#260).
+  // pages: anti-abuse or attestation endpoints may verify the browser engine
+  // and reject tokens sent with a spoofed user-agent.
   // "allow" outranks all modifyHeaders rules of this extension (max priority
   // 3), so these requests keep the browser's real headers while the rest of
   // the page stays spoofed. The keyword list is user-configurable on the
@@ -484,7 +498,40 @@ class Network {
 
     if (addRules.length && prefs.protected.length) {
       let n = this.#PROTECTED_INDEX;
-      for (const regexFilter of await this.#regexChunks(prefs.protected, 'PROTECTED')) {
+      const hosts = [];
+      const keywords = [];
+      for (const entry of prefs.protected) {
+        if (typeof entry !== 'string' || entry === '') {
+          continue;
+        }
+        const host = this.#protectedHost(entry);
+        if (host) {
+          if (!hosts.includes(host)) {
+            hosts.push(host);
+          }
+        }
+        else {
+          keywords.push(entry);
+        }
+      }
+      for (let i = 0; i < hosts.length; i += 50) {
+        if (n >= this.#PROTECTED_INDEX + this.#MAX_PROTECTED_RULES) {
+          break;
+        }
+        addRules.push({
+          id: n,
+          'priority': 4, // to discard all headers even set-cookie
+          'action': {
+            'type': 'allowAllRequests' // only allowAllRequests can bypass set-cookie header
+          },
+          'condition': {
+            'resourceTypes': ['main_frame', 'sub_frame'],
+            'requestDomains': hosts.slice(i, i + 50)
+          }
+        });
+        n += 1;
+      }
+      for (const regexFilter of await this.#regexChunks(keywords, 'PROTECTED')) {
         if (n >= this.#PROTECTED_INDEX + this.#MAX_PROTECTED_RULES) {
           break;
         }

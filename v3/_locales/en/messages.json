@@ -39,16 +39,22 @@
     "message": "Show Pause/Resume in page context menu"
   },
   "disableSpoofing": {
-    "message": "Disable Spoofing"
+    "message": "Disable Spoofing (Network + Page)"
   },
   "disableSpoofingDescription": {
-    "message": "A comma-separated list of keywords that the extension should not spoof the user-agent header. Use this list to protect URLs that contain these protected keywords. Each keyword need to be at least 5 char long."
+    "message": "A comma-separated list of hostnames or URL keywords. Bare hostnames (and their subdomains) disable both network and page spoofing for matching hosts. Entries containing a path match URLs containing that keyword. Each entry must be at least 5 characters long."
   },
   "exemptSpoofing": {
-    "message": "Exempt Requests from Spoofing"
+    "message": "Exempt Requests from Spoofing (Network Only)"
   },
   "exemptSpoofingDescription": {
-    "message": "A comma-separated list of keywords. Requests whose URL contains one of these keywords are sent with the browser's real user-agent headers instead of the spoofed one, while the pages themselves stay spoofed. Use this list for anti-abuse endpoints that verify the browser, such as YouTube's BotGuard requests which need the real user-agent for video captions to work. Each keyword need to be at least 5 char long."
+    "message": "A comma-separated list of URL keywords. Requests whose URL contains one of these keywords are sent with the browser's real request headers instead of the spoofed ones, while page scripts and their navigator object remain spoofed. This affects network requests only. Use it for anti-abuse or attestation endpoints that verify the browser. Each keyword must be at least 5 characters long."
+  },
+  "realNavigator": {
+    "message": "Keep Real Navigator on Hosts (Page Override Only)"
+  },
+  "realNavigatorDescription": {
+    "message": "A comma-separated list of hostnames. On these hosts, request headers are still spoofed, but the page's navigator object is left untouched (the browser's real values). This affects page-script spoofing only, not network requests. Use it for sites whose attestation or anti-abuse checks require the real navigator. Subdomains are included automatically."
   },
   "customUserAgentParsing": {
     "message": "Custom User-Agent Parsing"
