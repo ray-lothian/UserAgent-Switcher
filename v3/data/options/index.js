@@ -34,31 +34,23 @@ function prepare(str) {
     .filter((h, i, l) => h && l.indexOf(h) === i);
 }
 
-function save() {
-  let custom = {};
-  const c = document.getElementById('custom').value;
+// returns undefined if the text is not a valid JSON
+function readJSON(id, name) {
   try {
-    custom = JSON.parse(c);
+    return JSON.parse(document.getElementById(id).value.trim() || '{}');
   }
   catch (e) {
-    window.setTimeout(() => {
-      notify('Custom JSON error: ' + e.message, 5000);
-      alert('Custom JSON error: ' + e.message);
-      document.getElementById('custom').value = c;
-    }, 1000);
+    notify(name + ' JSON error: ' + e.message, 5000);
+    alert(name + ' JSON error: ' + e.message);
   }
+}
 
-  let parser = {};
-  const p = document.getElementById('parser').value;
-  try {
-    parser = JSON.parse(p);
-  }
-  catch (e) {
-    window.setTimeout(() => {
-      notify('Parser JSON error: ' + e.message, 5000);
-      alert('Parser JSON error: ' + e.message);
-      document.getElementById('parser').value = p;
-    }, 1000);
+function save() {
+  const custom = readJSON('custom', 'Custom');
+  const parser = readJSON('parser', 'Parser');
+  // do not overwrite the saved objects; the text stays in the editor to get fixed
+  if (custom === undefined || parser === undefined) {
+    return;
   }
 
   const oss = document.getElementById('popular-oss').value.split(/\s*,\s*/).filter((s, i, l) => {
