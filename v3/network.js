@@ -389,6 +389,29 @@ class Network {
       };
       if (blacklist.length) {
         r1.condition.excludedRequestDomains = r2.condition.excludedRequestDomains = blacklist;
+        // a black-listed tab keeps the real headers on all its requests, not
+        // only on the ones to the black-listed host
+        addRules.push({
+          'id': 3,
+          'priority': 1,
+          'action': {
+            'type': 'allowAllRequests'
+          },
+          'condition': {
+            'requestDomains': blacklist,
+            'resourceTypes': ['main_frame', 'sub_frame']
+          }
+        }, {
+          // Firefox also applies the rule above to the next page that is opened
+          // in the same tab
+          'id': 4,
+          'priority': 2,
+          'action': this.action(o, 'net', 'js'),
+          'condition': {
+            'excludedRequestDomains': blacklist,
+            'resourceTypes': ['main_frame']
+          }
+        });
       }
       addRules.push(r1, r2);
     }
