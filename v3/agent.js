@@ -19,7 +19,11 @@ class Agent {
       ],
       'exempt': [
         'youtube.com/api/jnn/',
-        'jnn-pa.googleapis.com/'
+        'jnn-pa.googleapis.com/',
+        'youtube.com/youtubei/v1/att/'
+      ],
+      'real-navigator': [
+        'youtube.com'
       ],
       'userAgentData': true
     });
@@ -222,6 +226,17 @@ class Agent {
     // network layer (network.js), so a protected page never ends up with a
     // spoofed navigator on top of its real request headers
     o.protected = this.#prefs.protected || [];
+
+    // Pages on these hosts keep the spoofed request headers but must see the
+    // browser's real navigator. YouTube's attestation compares the two and
+    // returns empty captions on a mismatch (#260). The real values are sent
+    // along because Firefox reflects a spoofed document header in
+    // "navigator.userAgent"
+    o.real = {
+      hosts: this.#prefs['real-navigator'] || [],
+      userAgent: navigator.userAgent,
+      appVersion: navigator.appVersion
+    };
 
     return o;
   }
