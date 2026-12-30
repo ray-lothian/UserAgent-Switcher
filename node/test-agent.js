@@ -10,6 +10,7 @@ const load = name => fs.readFileSync(path.join(__dirname, '..', 'v3', name), 'ut
 
 // agent.js is a classic script that expects UAParser and chrome.storage
 const context = vm.createContext({
+  navigator: {},
   chrome: {
     storage: {
       local: {

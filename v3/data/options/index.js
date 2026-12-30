@@ -116,7 +116,8 @@ function restore() {
     ],
     'exempt': [
       'youtube.com/api/jnn/',
-      'jnn-pa.googleapis.com/'
+      'jnn-pa.googleapis.com/',
+      'youtube.com/youtubei/v1/att/'
     ],
     'remote-address': '',
     'user-styling': '',

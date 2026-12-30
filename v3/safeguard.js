@@ -19,6 +19,7 @@ const PREF_TYPES = {
   'whitelist': v => Array.isArray(v) && v.every(e => typeof e === 'string'),
   'protected': v => Array.isArray(v) && v.every(e => typeof e === 'string'),
   'exempt': v => Array.isArray(v) && v.every(e => typeof e === 'string'),
+  'real-navigator': v => Array.isArray(v) && v.every(e => typeof e === 'string'),
   'popular-oss': v => Array.isArray(v) && v.every(e => typeof e === 'string'),
   'popular-browsers': v => Array.isArray(v) && v.every(e => typeof e === 'string'),
   'custom': v => typeof v === 'object' && v !== null && Array.isArray(v) === false,

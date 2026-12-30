@@ -292,6 +292,19 @@
       }
     }
 
+    // these hosts only get spoofed request headers; baseURI is inherited by
+    // about:blank and srcdoc frames, so they stay consistent with their page
+    const real = port.prefs.real;
+    try {
+      const {hostname} = new URL((win || self).document.baseURI);
+      if (real?.hosts.some(h => hostname === h || hostname.endsWith('.' + h))) {
+        define(nav, 'userAgent', () => real.userAgent);
+        define(nav, 'appVersion', () => real.appVersion);
+        return;
+      }
+    }
+    catch (e) {}
+
     try {
       if (port.prefs.userAgentDataBuilder) {
         const b = port.prefs.userAgentDataBuilder;
@@ -403,7 +416,7 @@
       delete port.prefs.userAgentDataBuilder;
 
       for (const key of Object.keys(port.prefs)) {
-        if (key === 'type' || key === 'protected') {
+        if (key === 'type' || key === 'protected' || key === 'real') {
           continue;
         }
         if (port.prefs[key] === '[delete]') {
